@@ -1,0 +1,16 @@
+# All paths and tunables live here. Code never hard-codes a path.
+paths:
+  raw: data/raw          # Yelp JSON files as downloaded from Kaggle
+  bronze: data/bronze    # raw data as Parquet, explicit schema, nothing dropped
+  silver: data/silver    # cleaned, typed, joined
+  gold: data/gold        # ML-ready features with train/validation/test split
+  reports: reports
+spark:
+  master: "local[6]"
+  driver_memory: "8g"
+  shuffle_partitions: 24
+  local_dir: data/spark-tmp
+features:
+  train_share: 0.8        # oldest 80 % of reviews
+  validation_share: 0.1   # next 10 %; the newest 10 % is the test set
+  category_count: 15      # how many cuisine categories become 0/1 columns
