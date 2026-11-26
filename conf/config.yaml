@@ -14,3 +14,9 @@ features:
   train_share: 0.8        # oldest 80 % of reviews
   validation_share: 0.1   # next 10 %; the newest 10 % is the test set
   category_count: 15      # how many cuisine categories become 0/1 columns
+model:
+  train_rows: 300000      # sample of the training split; enough for a linear model on text
+  eval_rows: 100000       # sample of the validation and of the test split
+  seed: 42
+  max_features: 50000     # vocabulary size of the TF-IDF vectoriser
+  path: models/sentiment.joblib

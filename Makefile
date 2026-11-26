@@ -1,4 +1,4 @@
-.PHONY: setup lint format test pipeline report lab
+.PHONY: setup lint format test pipeline report train evaluate all lab
 RUN = mise exec -- uv run
 
 setup:      ## install Python 3.12 and all dependencies into .venv
@@ -18,6 +18,14 @@ pipeline:   ## raw JSON -> bronze -> silver -> gold
 
 report:     ## data statistics and data quality report -> reports/data_report.html
 	$(RUN) python -m yelp_case.report.build
+
+train:      ## fit the baseline and the text model -> models/sentiment.joblib
+	$(RUN) python -m yelp_case.model.train
+
+evaluate:   ## score on validation and test -> reports/model_card.md, metrics.json, errors.csv
+	$(RUN) python -m yelp_case.model.evaluate
+
+all: pipeline report train evaluate
 
 lab:        ## open Jupyter Lab in this project
 	$(RUN) --with jupyterlab jupyter lab
