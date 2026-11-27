@@ -83,7 +83,8 @@ Part 3 needs Docker: `make cluster deploy rollout-demo`, see [`k8s/README.md`](k
 |---|---|
 | Pipeline, report, model | Ran on the full data on a laptop (WSL, 8 cores, 16 GB) |
 | Kubernetes | Ran locally on [kind](https://kind.sigs.k8s.io): 1 control plane + 2 workers, rolling update under load, rollback and a node failure. Rerun from this repository on 27 Nov: 177 requests during update and rollback, 0 failed |
-| CI | Same lint and test steps for GitHub Actions (`.github/workflows/ci.yml`) and Azure Pipelines (`azure-pipelines.yml`). Neither has run yet: the repository has no remote. `make lint test` passes locally |
+| CI on GitHub | `.github/workflows/ci.yml` runs lint and tests on every push: [Actions](https://github.com/JosefMinar/yelp-case-study/actions) |
+| CI on Azure | `azure-pipelines.yml` has the same steps for Azure Repos. It has never run: I have no Azure DevOps account |
 | Build, push and deploy from a pipeline | Described in `k8s/README.md` section 3. Locally `make deploy` does the same steps by hand (`kind load` instead of a registry) |
 
 ## Structure
