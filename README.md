@@ -1,6 +1,6 @@
 # Yelp restaurant reviews: pipeline, data report and a sentiment model
 
-Case study for the AI Engineer role at Dataclair. One repository, three parts:
+Case study for an AI Engineer role. One repository, three parts:
 
 | Part | What | Where |
 |---|---|---|

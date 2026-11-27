@@ -1,1 +1,1 @@
-"""Yelp review pipeline (Dataclair case study), written by Josef."""
+"""Yelp review pipeline: data, data quality report and sentiment model."""
