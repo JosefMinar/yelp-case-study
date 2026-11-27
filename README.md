@@ -5,7 +5,7 @@ Case study for the AI Engineer role at Dataclair. One repository, three parts:
 | Part | What | Where |
 |---|---|---|
 | 1 | Data pipeline, data quality report, sentiment model | `src/yelp_case/`, `reports/` |
-| 2 | Development lifecycle of an ML product | [`docs/lifecycle.md`](docs/lifecycle.md) |
+| 2 | Development lifecycle of an ML product | slides 9-11 in [`docs/presentation.pdf`](docs/presentation.pdf) |
 | 3 | Three-node Kubernetes cluster serving the model | [`k8s/README.md`](k8s/README.md), `apps/` |
 
 The slides are in [`docs/presentation.pdf`](docs/presentation.pdf).
@@ -98,7 +98,7 @@ src/yelp_case/
   model/                  data sampling, train, evaluate
 tests/                    unit tests for every stage, on a few made-up rows
 apps/, k8s/               the two services and the cluster definition (Part 3)
-docs/lifecycle.md         Part 2
+docs/presentation.pdf     the slides (Part 2 is on slides 9-11)
 docs/decisions/           three short records of why things are the way they are
 pipeline.ipynb            exploration notebook used while building (aggregates only)
 ```
