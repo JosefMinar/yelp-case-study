@@ -1,0 +1,14 @@
+# Cluster definition: one control-plane node and two worker nodes.
+# Each "node" is a Docker container running a full kubelet, so this behaves
+# like three machines. Create with:  kind create cluster --config k8s/kind-cluster.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: yelp
+nodes:
+  - role: control-plane
+  - role: worker
+    extraPortMappings:
+      # Make the web Service (NodePort 30080) reachable at http://localhost:8080
+      - containerPort: 30080
+        hostPort: 8080
+  - role: worker

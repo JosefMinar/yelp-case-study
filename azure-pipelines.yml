@@ -1,0 +1,39 @@
+# CI for Azure Pipelines (the team's version control is Azure Repos).
+# Runs on every pull request to main and on every merge to main.
+# Fast checks only: style and unit tests on small in-memory data.
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: JavaToolInstaller@0
+    displayName: Java 17 (needed by Spark)
+    inputs:
+      versionSpec: "17"
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
+
+  - script: |
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      echo "##vso[task.prependpath]$HOME/.local/bin"
+    displayName: Install uv
+
+  - script: uv sync --frozen
+    displayName: Install locked dependencies
+
+  - script: uv run ruff check . && uv run ruff format --check .
+    displayName: Lint and format check
+
+  - script: uv run pytest -q --junitxml=test-results.xml
+    displayName: Unit tests
+
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFiles: test-results.xml

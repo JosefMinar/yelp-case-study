@@ -6,4 +6,5 @@ __pycache__/
 data/
 reports/*.json
 models/
+# errors.csv contains review text; the Yelp licence does not allow redistributing it
 reports/errors.csv

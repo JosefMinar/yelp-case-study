@@ -1,0 +1,70 @@
+# The model service: 2 pods, one per worker node, reachable inside the cluster as http://model:8000
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model
+  labels: {app: model}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: model}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # start at most 1 extra pod during an update
+      maxUnavailable: 0  # never go below 2 ready pods, so no request is lost
+  template:
+    metadata:
+      labels: {app: model}
+    spec:
+      # Spread the pods over the nodes: the difference in pod count between
+      # any two nodes may be at most 1. If a node dies, one pod keeps serving.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # Only count nodes this pod may run on. Without it the control-plane node
+          # (tainted, never runs app pods) counts as a node with 0 pods, so the extra
+          # pod of a rolling update looks too uneven anywhere and stays Pending.
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels: {app: model}
+      containers:
+        - name: model
+          image: sentiment-model:v1
+          imagePullPolicy: IfNotPresent   # images are loaded into kind, not pulled
+          ports:
+            - containerPort: 8000
+          env:
+            - name: NODE_NAME             # tell the app which node it runs on
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}
+          readinessProbe:                 # "may I receive traffic?"
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          lifecycle:
+            # On shutdown, keep serving for 5 s before stopping. Kubernetes removes the
+            # pod from the Service and stops it at the same time; without this pause a
+            # few requests still reach a pod that is already gone (seen as 500s and
+            # dropped connections in the rollout demo).
+            preStop:
+              sleep: {seconds: 5}
+          livenessProbe:                  # "am I stuck and need a restart?"
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 300Mi}
+            limits: {memory: 600Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model
+spec:
+  type: ClusterIP          # internal only; other pods reach it by the DNS name "model"
+  selector: {app: model}
+  ports:
+    - port: 8000
+      targetPort: 8000

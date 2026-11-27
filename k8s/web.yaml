@@ -1,0 +1,71 @@
+# The web service: 2 pods, one per worker node, reachable from outside on NodePort 30080.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: {app: web}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # Only count nodes this pod may run on. Without it the control-plane node
+          # (tainted, never runs app pods) counts as a node with 0 pods, so the extra
+          # pod of a rolling update looks too uneven anywhere and stays Pending.
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels: {app: web}
+      containers:
+        - name: web
+          image: sentiment-web:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_URL             # how web finds model: the Service name
+              value: http://model:8000
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          lifecycle:
+            # On shutdown, keep serving for 5 s before stopping. Kubernetes removes the
+            # pod from the Service and stops it at the same time; without this pause a
+            # few requests still reach a pod that is already gone (seen as 500s and
+            # dropped connections in the rollout demo).
+            preStop:
+              sleep: {seconds: 5}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 100Mi}
+            limits: {memory: 200Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort           # opens port 30080 on every node for traffic from outside
+  selector: {app: web}
+  ports:
+    - port: 8000
+      targetPort: 8000
+      nodePort: 30080
